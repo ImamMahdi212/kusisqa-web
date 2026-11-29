@@ -25,14 +25,21 @@
       return (quadros[i] = img);
     };
 
-    // Carga en pasadas (1 cada 8, luego 1 cada 4…) para cubrir toda la película temprano
+    // Carga progresiva con presupuesto: celular, ahorro de datos o red lenta cargan la mitad de los cuadros.
+    // Solo cuando el navegador está libre y nunca con la pestaña oculta. Los huecos se rellenan con el cuadro más cercano.
     carregar(0);
     if (!reduzir) {
+      const con = navigator.connection || {};
+      const leve = celular || con.saveData || /(^|-)[23]g$/.test(con.effectiveType || "");
       const fila = [];
-      for (const passo of [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) if (!fila.includes(i)) fila.push(i);
+      for (const passo of leve ? [8, 4, 2] : [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) if (!fila.includes(i)) fila.push(i);
       let k = 0;
-      const lote = () => { for (let n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); };
-      lote();
+      const lote = () => {
+        if (document.hidden) return void setTimeout(lote, 500);
+        for (let n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]);
+        if (k < fila.length) setTimeout(lote, 60);
+      };
+      (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(lote);
     }
 
     const pronto = (i) => quadros[i] && quadros[i].complete && quadros[i].naturalWidth;
@@ -57,9 +64,17 @@
       if (j < 0 || (j === desenhado && !forcar)) return;
       const img = quadros[j];
       const cw = canvas.width, ch = canvas.height;
-      const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // "cubierta"
-      const w = img.naturalWidth * escala, h = img.naturalHeight * escala;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      let w, h, x, y;
+      if (celular) {
+        // Celular: la escena ocupa ~34% de la altura (más cuadro visible, menos zoom); el texto queda debajo
+        h = ch * 0.34; w = img.naturalWidth * (h / img.naturalHeight);
+        x = (cw - w) * 0.52; y = ch * 0.37 - h / 2;
+      } else {
+        const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // "cubierta"
+        w = img.naturalWidth * escala; h = img.naturalHeight * escala;
+        x = (cw - w) / 2; y = (ch - h) / 2;
+      }
+      ctx.drawImage(img, x, y, w, h);
       desenhado = j;
     }
 
@@ -77,19 +92,26 @@
       cine.classList.toggle("andou", p > 0.02);
     };
 
+    let rodando = false, visivel = true;
     const quadro = () => {
+      rodando = false;
+      if (document.hidden || !visivel) return;
       alvo = progresso() * (total - 1);
       atual += (alvo - atual) * 0.18; // suaviza: sensación de película, no de diapositiva
       if (Math.abs(alvo - atual) < 0.05) atual = alvo;
       desenhar(Math.round(atual));
       atualizarMomentos(atual / (total - 1));
-      requestAnimationFrame(quadro);
+      if (atual !== alvo) pedir(); // sigue solo mientras falta llegar al cuadro objetivo
     };
+    const pedir = () => { if (!rodando && !reduzir) { rodando = true; requestAnimationFrame(quadro); } };
 
-    addEventListener("resize", ajustar);
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", () => { ajustar(); pedir(); });
+    addEventListener("pageshow", () => { ajustar(); pedir(); }); // volver con "atrás" (bfcache)
+    document.addEventListener("visibilitychange", pedir);
+    new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); }, { rootMargin: "200px" }).observe(cine);
     ajustar();
-    if (reduzir) atualizarMomentos(0);
-    else requestAnimationFrame(quadro);
+    pedir();
   }
 
   /*  ── Parallax leve en las artes ────────────────────────────────────────────  */
@@ -103,7 +125,8 @@
         a.style.transform = `translate3d(0, ${(c * -60).toFixed(1)}px, 0) scale(1.08)`;
       }
     };
-    addEventListener("scroll", () => requestAnimationFrame(mover), { passive: true });
+    let pend = false;
+    addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; mover(); }); } }, { passive: true });
     mover();
   }
 

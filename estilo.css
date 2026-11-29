@@ -235,9 +235,16 @@ p { margin: 0 0 1em; color: var(--texto-suave); text-wrap: pretty; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .revelar, .momento:first-of-type { opacity: 1; transform: none; filter: none; }
-  .cine { height: 100svh; }
-  .momento:not(:first-of-type), .cine-dica { display: none; }
+  .revelar { opacity: 1; transform: none; }
+  /* Sin movimiento: la portada es una escena fija con los tres mensajes y el botón visibles, uno bajo otro */
+  .cine { height: auto; }
+  .cine-palco { position: relative; height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding: 110px var(--gutter) 9vh; }
+  .momento, .momento--direita, .momento--centro { position: relative; inset: auto; left: auto; right: auto; bottom: auto; width: auto; max-width: 640px; opacity: 1; transform: none; filter: none; pointer-events: auto; text-align: left; }
+  .momento--direita { align-self: flex-start; }
+  .cine-dica { display: none; }
+  .cine .cine-vinheta { background: linear-gradient(to right, rgb(243 238 228 / .94) 0%, rgb(243 238 228 / .8) 34%, rgb(243 238 228 / .25) 56%, transparent 72%), linear-gradient(to top, rgb(243 238 228 / .9) 0%, transparent 40%); }
+  .momento { max-width: 520px; }
+  @media (max-width: 760px) { .cine .cine-vinheta { background: linear-gradient(to top, rgb(243 238 228 / .95) 0%, rgb(243 238 228 / .9) 66%, rgb(243 238 228 / .45) 84%, transparent 100%); } }
 }
 
 
@@ -319,3 +326,24 @@ h1 em, h2 em, .destaque em { font-size: 1.1em; color: var(--acento); }
 }
 .cine .momento .botao { text-shadow: none; }
 .cine h1 em, .cine .destaque em { color: #9a4f10; }
+
+/*  ── Póster de la portada: se ve mientras cargan los cuadros o si fallan ──  */
+.cine-palco { background: var(--fundo) url("assets/frames/desktop/f_0001.webp") center / cover no-repeat; }
+@media (max-width: 760px) {
+  /* Celular: póster y canvas con el mismo encuadre reducido y bordes que se disuelven */
+  .cine-palco { background: var(--fundo); }
+  .cine-palco::before {
+    content: ""; position: absolute; inset: 0;
+    background: url("assets/frames/mobile/f_0001.webp") 52% 30.3% / auto 34% no-repeat;
+  }
+  .cine-palco::before, .cine-canvas {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 29%, #000 45%, transparent 54%);
+            mask-image: linear-gradient(to bottom, transparent 20%, #000 29%, #000 45%, transparent 54%);
+  }
+}
+
+/*  ── Teclado: el botón del último mensaje se muestra al recibir foco ──  */
+.momento:focus-within { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.momento--centro:focus-within { transform: translate(-50%, 0); }
+@media (max-width: 860px) { .momento--centro:focus-within { transform: none; } }
+.botao:focus-visible, .idioma button:focus-visible, .menu a:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
