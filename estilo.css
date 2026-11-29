@@ -71,7 +71,7 @@ p { margin: 0 0 1em; color: var(--texto-suave); text-wrap: pretty; }
 .menu a { text-decoration: none; opacity: .8; transition: opacity .3s; }
 .menu a:hover { opacity: 1; }
 .menu-cta { border: 1px solid var(--linha); padding: 9px 16px; border-radius: 999px; opacity: 1 !important; }
-@media (max-width: 760px) { .menu a:not(.menu-cta) { display: none; } }
+
 
 /*  ── Apertura cinematográfica ────────────────────────────────────────────  */
 .cine { position: relative; height: var(--altura, 400vh); }
@@ -330,8 +330,8 @@ h1 em, h2 em, .destaque em { font-size: 1.1em; color: var(--acento-tinta); }
 
 /*  ── Póster de la portada: se ve mientras cargan los cuadros o si fallan ──  */
 .cine-palco { background: var(--fundo) url("assets/frames/desktop/f_0001.webp") center / cover no-repeat; }
-@media (max-width: 760px) {
-  /* Celular: póster y canvas con el mismo encuadre reducido y bordes que se disuelven */
+@media (max-width: 760px) and (orientation: portrait) {
+  /* Respaldo sin JS: póster y canvas con encuadre reducido y bordes que se disuelven */
   .cine-palco { background: var(--fundo); }
   .cine-palco::before {
     content: ""; position: absolute; inset: 0;
@@ -348,3 +348,72 @@ h1 em, h2 em, .destaque em { font-size: 1.1em; color: var(--acento-tinta); }
 .momento--centro:focus-within { transform: translate(-50%, 0); }
 @media (max-width: 860px) { .momento--centro:focus-within { transform: none; } }
 .botao:focus-visible, .idioma button:focus-visible, .menu a:focus-visible { outline: 2px solid var(--acento-tinta); outline-offset: 3px; }
+
+
+/*  ═══ Responsive: menú móvil, encuadre por orientación, táctil y foco ═══  */
+html { scroll-padding-top: 96px; scroll-padding-bottom: 96px; }
+.menu { gap: 20px; }
+.menu-lista { display: flex; gap: 28px; align-items: center; }
+.menu-boton { display: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--linha); border-radius: 50%; background: none; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.menu-boton span { display: block; width: 18px; height: 2px; background: var(--texto); border-radius: 2px; transition: transform .3s var(--ease), opacity .2s; }
+.menu-boton[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-boton[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-boton[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.menu-boton:focus-visible { outline: 2px solid var(--acento-tinta); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .menu { gap: 10px; }
+  .marca-logo { height: 34px; }
+  .menu-boton { display: inline-flex; }
+  .menu-lista {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 6px var(--gutter) 20px; max-height: calc(100svh - 80px); overflow-y: auto;
+    background: rgb(243 238 228 / .97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--linha);
+  }
+  .menu-lista.abierto { display: flex; }
+  .menu-lista a { padding: 16px 4px; min-height: 48px; font-size: 17px; opacity: 1; border-bottom: 1px solid var(--linha); }
+  .menu-lista .menu-cta { margin-top: 14px; justify-content: center; text-align: center; border: 0; border-radius: 999px; background: var(--acento-tinta); color: var(--acento-texto); font-weight: 600; }
+  .idioma button { min-width: 44px; min-height: 40px; padding: 0 10px; }
+}
+
+/* Pantallas táctiles (tablet): objetivos de toque de al menos 40 px */
+@media (pointer: coarse) {
+  .menu-lista a:not(.menu-cta) { padding: 12px 8px; }
+  .menu-cta { padding: 12px 18px; }
+  .idioma button { min-width: 44px; min-height: 40px; }
+  .botao--leve { min-height: 44px; }
+}
+
+/* Encuadre vertical (celular y tablet): escena reducida y centrada, texto debajo.
+   JS fija --img-top / --img-h / --img-pos según el tamaño real. */
+.cine-palco.retrato { background: var(--fundo); }
+.cine-palco.retrato::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("assets/frames/desktop/f_0001.webp") 52% var(--img-pos, 30%) / auto var(--img-h, 34%) no-repeat;
+}
+@media (max-width: 760px) { .cine-palco.retrato::before { background-image: url("assets/frames/mobile/f_0001.webp"); } }
+.cine-palco.retrato::before, .cine-palco.retrato .cine-canvas {
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--img-top, 20%), #000 calc(var(--img-top, 20%) + var(--img-h, 34%) * .24), #000 calc(var(--img-top, 20%) + var(--img-h, 34%) * .76), transparent calc(var(--img-top, 20%) + var(--img-h, 34%)));
+          mask-image: linear-gradient(to bottom, transparent var(--img-top, 20%), #000 calc(var(--img-top, 20%) + var(--img-h, 34%) * .24), #000 calc(var(--img-top, 20%) + var(--img-h, 34%) * .76), transparent calc(var(--img-top, 20%) + var(--img-h, 34%)));
+}
+
+/* Teléfono en horizontal: poca altura, la escena llena la pantalla y el texto se compacta */
+@media (max-height: 520px) {
+  .cine-dica { display: none; }
+  .cine .momento { bottom: 6vh; }
+  .cine .titulo-abertura { font-size: clamp(26px, 8vh, 42px); }
+  .cine .destaque { font-size: clamp(20px, 6vh, 30px); }
+  .cine .apoio { font-size: 14px; margin: 0; }
+  .secao { padding-top: 14vh; padding-bottom: 10vh; }
+}
+
+/* Campos del formulario: no quedan bajo el encabezado fijo ni bajo el botón de WhatsApp */
+.campo input, .campo textarea, .form .botao { scroll-margin-top: 120px; scroll-margin-bottom: 110px; }
+
+.menu-lista a:not(.menu-cta) { padding-block: 6px; }
+@media (max-width: 900px) { .menu-lista a:not(.menu-cta) { padding-block: 16px; } }
+
+@media (pointer: coarse) { .menu-lista a:not(.menu-cta) { padding-block: 12px; } }
+@media (pointer: coarse) and (max-width: 900px) { .menu-lista a:not(.menu-cta) { padding-block: 16px; } }

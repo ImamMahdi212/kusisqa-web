@@ -51,10 +51,29 @@
       return -1;
     };
 
+    const palco = cine.querySelector(".cine-palco");
+    // Encuadre por orientación: en pantallas verticales (celular y tablet) la escena se muestra completa y más pequeña,
+    // con el texto debajo; en pantallas horizontales llena la pantalla ("cubierta").
+    const geometria = (cw, ch, iw, ih) => {
+      const k = canvas.clientWidth ? cw / canvas.clientWidth : 1; // píxeles de canvas por píxel CSS
+      if (ch > cw * 1.15) {
+        const h = Math.max(ch * 0.34, cw * ih / iw), w = iw * (h / ih);
+        return { retrato: true, k, w, h, x: (cw - w) * 0.52, y: Math.max(ch * 0.37 - h / 2, 84 * k) };
+      }
+      const e = Math.max(cw / iw, ch / ih), w = iw * e, h = ih * e;
+      return { retrato: false, k, w, h, x: (cw - w) / 2, y: (ch - h) / 2 };
+    };
     const ajustar = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
+      const g = geometria(canvas.width, canvas.height, 1920, 1080);
+      palco.classList.toggle("retrato", g.retrato);
+      if (g.retrato) {
+        palco.style.setProperty("--img-top", (g.y / g.k).toFixed(1) + "px");
+        palco.style.setProperty("--img-h", (g.h / g.k).toFixed(1) + "px");
+        palco.style.setProperty("--img-pos", (g.y / Math.max(1, canvas.height - g.h) * 100).toFixed(2) + "%");
+      }
       desenhado = -1;
       desenhar(Math.round(atual), true);
     };
@@ -64,16 +83,7 @@
       if (j < 0 || (j === desenhado && !forcar)) return;
       const img = quadros[j];
       const cw = canvas.width, ch = canvas.height;
-      let w, h, x, y;
-      if (celular) {
-        // Celular: la escena ocupa ~34% de la altura (más cuadro visible, menos zoom); el texto queda debajo
-        h = ch * 0.34; w = img.naturalWidth * (h / img.naturalHeight);
-        x = (cw - w) * 0.52; y = ch * 0.37 - h / 2;
-      } else {
-        const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // "cubierta"
-        w = img.naturalWidth * escala; h = img.naturalHeight * escala;
-        x = (cw - w) / 2; y = (ch - h) / 2;
-      }
+      const { x, y, w, h } = geometria(cw, ch, img.naturalWidth, img.naturalHeight);
       ctx.drawImage(img, x, y, w, h);
       desenhado = j;
     }
@@ -112,6 +122,26 @@
     new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) pedir(); }, { rootMargin: "200px" }).observe(cine);
     ajustar();
     pedir();
+  }
+
+  /*  ── Menú móvil: abre/cierra con toque, teclado y Esc; devuelve el foco al botón ──  */
+  const menuBtn = document.querySelector(".menu-boton"), menuLista = document.getElementById("menu-lista");
+  if (menuBtn && menuLista) {
+    const etiqueta = () => menuBtn.setAttribute("aria-label", i18n.t(menuLista.classList.contains("abierto") ? "menu.close" : "menu.open"));
+    const abrirMenu = (v, devolver, alPrimero) => {
+      menuLista.classList.toggle("abierto", v);
+      menuBtn.setAttribute("aria-expanded", String(v));
+      etiqueta();
+      if (!v && devolver) menuBtn.focus();
+      if (v && alPrimero) menuLista.querySelector("a").focus(); // teclado: el foco entra a la lista
+    };
+    menuBtn.addEventListener("click", (e) => abrirMenu(!menuLista.classList.contains("abierto"), false, e.detail === 0));
+    menuLista.addEventListener("click", (e) => { if (e.target.closest("a")) abrirMenu(false); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && menuLista.classList.contains("abierto")) abrirMenu(false, true); });
+    document.addEventListener("click", (e) => { if (menuLista.classList.contains("abierto") && !e.target.closest(".menu")) abrirMenu(false); });
+    matchMedia("(min-width: 901px)").addEventListener("change", (m) => { if (m.matches) abrirMenu(false); });
+    document.addEventListener("langchange", etiqueta);
+    etiqueta();
   }
 
   /*  ── Parallax leve en las artes ────────────────────────────────────────────  */
@@ -180,7 +210,11 @@
         c.closest(".campo").classList.toggle("erro", !ok);
         if (!ok) valido = false;
       });
-      if (!valido) return avisar(i18n.t("form.invalid"), "falha");
+      if (!valido) {
+        const primero = form.querySelector(".campo.erro input");
+        if (primero) primero.focus();
+        return avisar(i18n.t("form.invalid"), "falha");
+      }
 
       const dados = Object.fromEntries(new FormData(form));
       delete dados._honey;

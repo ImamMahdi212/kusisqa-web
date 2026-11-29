@@ -4,6 +4,7 @@
     "title": "Kusisqa: vegan lupin cheese from Ecuador",
     "desc": "Kusisqa makes vegan cheese from Andean lupin (chocho), dairy free, named in Kichwa after the landscape it comes from.",
     "nav.chocho": "The lupin", "nav.origen": "Origin", "nav.quesos": "Cheeses", "nav.pedir": "How to order", "nav.contacto": "Contact",
+    "menu.open": "Open menu", "menu.close": "Close menu",
     "aria.menu": "Sections", "aria.whats": "Chat on WhatsApp", "aria.idioma": "Language",
     "h1": "Andean lupin, made into <em>joy.</em>",
     "apoio": "<span class=\"serif\">ku·SIS·qa</span> (adj., Kichwa): joyful. Vegan cheese made from Andean lupin, dairy free.",
@@ -46,6 +47,7 @@
     "form.fail": "We could not send it right now. Please message us on WhatsApp.",
   };
   const ES = {
+    "menu.open": "Abrir menú", "menu.close": "Cerrar menú",
     "wa.default": "¡Hola Kusisqa! Quiero hacer un pedido.",
     "wa.prod": "¡Hola Kusisqa! Quiero pedir el queso {n}.",
     "wa.snk": "¡Hola Kusisqa! ¿Tienen disponibles los snacks de chocho?",

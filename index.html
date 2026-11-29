@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="width=device-width, initial-scale=1, interactive-widget=resizes-content" name="viewport"/>
 <title>Kusisqa: queso vegano de chocho desde Ecuador</title>
 <meta content="Kusisqa hace queso vegano de chocho (lupino andino), sin lácteos, con nombres kichwa tomados del paisaje." name="description"/>
 <meta content="Kusisqa: queso vegano de chocho desde Ecuador" property="og:title"/>
@@ -22,15 +22,18 @@
 <img alt="Kusisqa" class="marca-logo" src="assets/logo.svg"/>
 </a>
 <nav aria-label="Secciones" class="menu" data-i18n-aria="aria.menu">
+<div class="menu-lista" id="menu-lista">
 <a data-i18n="nav.chocho" href="#sobre">El chocho</a>
 <a data-i18n="nav.origen" href="#origem">Origen</a>
 <a data-i18n="nav.quesos" href="#servicos">Quesos</a>
 <a data-i18n="nav.pedir" href="#processo">Cómo pedir</a>
 <a class="menu-cta" data-i18n="nav.contacto" href="#contato">Contacto</a>
+</div>
 <div aria-label="Idioma" class="idioma" data-i18n-aria="aria.idioma" role="group">
 <button aria-pressed="true" data-lang="es" type="button">ES</button>
 <button aria-pressed="false" data-lang="en" type="button">EN</button>
 </div>
+<button aria-controls="menu-lista" aria-expanded="false" aria-label="Abrir menú" class="menu-boton" type="button"><span></span><span></span><span></span></button>
 </nav>
 </header>
 <main>
