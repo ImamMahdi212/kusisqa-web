@@ -299,3 +299,23 @@ h1 em, h2 em, .destaque em { font-size: 1.1em; color: var(--acento); }
   .datos { grid-template-columns: repeat(3, minmax(0, auto)); }
   .datos--dos { grid-template-columns: repeat(2, minmax(0, auto)); }
 }
+
+/*  ── Portada: texto sin recuadro, sobre un degradado crema suave ─────────────  */
+.cine .painel--vidro {
+  background: none; border: 0; border-radius: 0; padding: 0;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.cine-vinheta {
+  background:
+    linear-gradient(to top, rgb(243 238 228 / .9) 0%, rgb(243 238 228 / .6) 16%, rgb(243 238 228 / .2) 34%, transparent 52%),
+    radial-gradient(120% 90% at 50% 45%, transparent 62%, rgb(243 238 228 / .3) 100%);
+}
+.cine .momento { bottom: 9vh; }
+.cine .titulo-abertura { text-wrap: balance; }
+
+.cine h1 em, .cine .destaque em { color: #a85a16; }
+.cine .momento h1, .cine .momento .destaque, .cine .momento .apoio {
+  text-shadow: 0 0 22px rgb(243 238 228 / .95), 0 0 8px rgb(243 238 228 / .85), 0 0 2px rgb(243 238 228 / .8);
+}
+.cine .momento .botao { text-shadow: none; }
+.cine h1 em, .cine .destaque em { color: #9a4f10; }
